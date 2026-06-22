@@ -4,6 +4,7 @@ from app.services.ta_signals import TASignals
 from app.services.chronos_service import ChronosService
 from app.services.ml_service import MLService
 from app.services.sentiment import SentimentService
+import math
 
 router = APIRouter(prefix="/api/signals", tags=["signals"])
 market = MarketService()
@@ -11,6 +12,18 @@ ta = TASignals()
 chronos = ChronosService()
 ml = MLService()
 sentiment = SentimentService()
+
+
+def sanitize(obj):
+    if isinstance(obj, float):
+        if math.isnan(obj) or math.isinf(obj):
+            return 0.0
+        return obj
+    if isinstance(obj, dict):
+        return {k: sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [sanitize(v) for v in obj]
+    return obj
 
 
 @router.get("")
@@ -44,7 +57,7 @@ def get_signals(symbol: str = Query(default="BTC/USDT"), timeframe: str = Query(
     combined_dir = "UP" if up_weight > down_weight else "DOWN"
     combined_conf = round((up_weight + down_weight) / 1.0, 3)
 
-    return {
+    result = {
         "symbol": symbol,
         "ta": ta_result,
         "chronos": chronos_result,
@@ -53,3 +66,5 @@ def get_signals(symbol: str = Query(default="BTC/USDT"), timeframe: str = Query(
         "combined_direction": combined_dir,
         "combined_confidence": combined_conf,
     }
+
+    return sanitize(result)

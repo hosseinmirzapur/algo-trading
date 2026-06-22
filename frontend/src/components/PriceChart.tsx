@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createChart, type IChartApi, ColorType } from 'lightweight-charts';
+import { createChart, CandlestickSeries, HistogramSeries, type IChartApi, ColorType } from 'lightweight-charts';
 import { fetchCandles } from '../api';
 import type { Candle } from '../types';
 
@@ -41,7 +41,7 @@ export default function PriceChart({ symbol, timeframe }: Props) {
 
     chartRef.current = chart;
 
-    const candleSeries = chart.addCandlestickSeries({
+    const candleSeries = chart.addSeries(CandlestickSeries, {
       upColor: '#00ff88',
       downColor: '#ff3366',
       borderDownColor: '#ff3366',
@@ -50,7 +50,7 @@ export default function PriceChart({ symbol, timeframe }: Props) {
       wickUpColor: '#00ff88',
     });
 
-    const volumeSeries = chart.addHistogramSeries({
+    const volumeSeries = chart.addSeries(HistogramSeries, {
       color: 'rgba(0, 212, 255, 0.2)',
       priceFormat: { type: 'volume' },
       priceScaleId: '',

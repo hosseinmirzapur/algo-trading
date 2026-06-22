@@ -43,7 +43,7 @@ class MLService:
             y = (features["returns"] > 0).astype(int)
             self.model = xgb.XGBClassifier(
                 n_estimators=500, max_depth=6, learning_rate=0.01,
-                use_label_encoder=False, eval_metric="logloss",
+                eval_metric="logloss",
             )
             self.model.fit(X, y)
             return True
