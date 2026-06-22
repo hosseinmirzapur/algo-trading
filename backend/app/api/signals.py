@@ -13,8 +13,8 @@ ml = MLService()
 sentiment = SentimentService()
 
 
-@router.get("/{symbol}")
-def get_signals(symbol: str, timeframe: str = Query(default="1h"), limit: int = Query(default=500)):
+@router.get("")
+def get_signals(symbol: str = Query(default="BTC/USDT"), timeframe: str = Query(default="1h"), limit: int = Query(default=500)):
     df = market.fetch_candles(symbol, timeframe, limit)
 
     ta_result = ta.generate_signals(df)

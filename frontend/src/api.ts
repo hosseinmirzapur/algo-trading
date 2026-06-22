@@ -31,7 +31,7 @@ export function fetchCandles(symbol: string, timeframe: string, limit: number) {
 }
 
 export function fetchSignals(symbol: string) {
-  return get<FullSignal>(`/api/signals/${encodeURIComponent(symbol)}`);
+  return get<FullSignal>(`/api/signals?symbol=${encodeURIComponent(symbol)}`);
 }
 
 export function fetchRisk(symbol: string, confidence: number, direction: string) {
