@@ -4,6 +4,7 @@ from app.services.market import MarketService
 from app.services.risk import RiskService
 from app.core.config import settings
 import numpy as np
+import math
 
 router = APIRouter(prefix="/api/risk", tags=["risk"])
 market = MarketService()
@@ -17,11 +18,17 @@ def calculate_risk(req: RiskRequest):
 
     position_pct = risk.calculate_position_size(req.confidence, df)
 
-    atr = np.mean(np.maximum(
-        df["high"].values[-14:] - df["low"].values[-14:],
-        np.abs(df["high"].values[-14:] - df["close"].values[-15:-1]),
-        np.abs(df["low"].values[-14:] - df["close"].values[-15:-1]),
-    ))
+    n = len(df)
+    period = min(14, n - 1) if n > 1 else 1
+    high = df["high"].values[-period:]
+    low = df["low"].values[-period:]
+    close_prev = df["close"].values[-(period + 1):-1] if n > period else df["close"].values[:-1]
+    tr = np.maximum(
+        high - low,
+        np.abs(high - close_prev),
+        np.abs(low - close_prev),
+    )
+    atr = float(np.mean(tr))
 
     price = df["close"].iloc[-1]
     sl = risk.calculate_stop_loss(price, atr, req.direction)
@@ -35,12 +42,17 @@ def calculate_risk(req: RiskRequest):
     sigma = float(returns.std())
     mc = risk.monte_carlo(price, sl, tp, mu, sigma)
 
+    def safe(v):
+        if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
+            return 0.0
+        return v
+
     return {
-        "position_size_pct": position_pct,
-        "stop_loss": round(sl, 2),
-        "take_profit": round(tp, 2),
-        "risk_reward_ratio": round(rr, 2),
-        "var_95": round(var_95, 4),
-        "var_99": round(var_99, 4),
+        "position_size_pct": safe(position_pct),
+        "stop_loss": safe(round(sl, 2)),
+        "take_profit": safe(round(tp, 2)),
+        "risk_reward_ratio": safe(round(rr, 2)),
+        "var_95": safe(round(var_95, 4)),
+        "var_99": safe(round(var_99, 4)),
         "monte_carlo": mc,
     }
