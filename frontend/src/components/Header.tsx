@@ -31,30 +31,32 @@ export default function Header({ symbol, onSymbolChange }: Props) {
   const isDown = change < 0;
 
   return (
-    <header className="glass px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <div className={`w-2.5 h-2.5 rounded-full ${ticker ? 'bg-green animate-pulse-slow' : 'bg-yellow'}`} />
-          <span className="text-lg font-bold text-white">{symbol}</span>
+    <header className="glass px-4 md:px-6 py-3 md:py-4">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2">
+            <div className={`w-2 h-2 md:w-2.5 md:h-2.5 rounded-full shrink-0 ${ticker ? 'bg-green animate-pulse-slow' : 'bg-yellow'}`} />
+            <span className="text-base md:text-lg font-bold text-white truncate">{symbol}</span>
+          </div>
+          {ticker && (
+            <>
+              <span className="text-lg md:text-2xl font-mono font-bold text-white">
+                ${ticker.last.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+              <span className={`flex items-center gap-1 text-xs md:text-sm font-semibold ${isUp ? 'text-green' : isDown ? 'text-red' : 'text-text-secondary'}`}>
+                {isUp ? <TrendingUp size={14} /> : isDown ? <TrendingDown size={14} /> : <Minus size={14} />}
+                {change > 0 ? '+' : ''}{change.toFixed(2)}%
+              </span>
+            </>
+          )}
         </div>
-        {ticker && (
-          <>
-            <span className="text-2xl font-mono font-bold text-white">
-              ${ticker.last.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-            <span className={`flex items-center gap-1 text-sm font-semibold ${isUp ? 'text-green' : isDown ? 'text-red' : 'text-text-secondary'}`}>
-              {isUp ? <TrendingUp size={14} /> : isDown ? <TrendingDown size={14} /> : <Minus size={14} />}
-              {change > 0 ? '+' : ''}{change.toFixed(2)}%
-            </span>
-          </>
-        )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-1.5 mt-2 overflow-x-auto pb-1 scrollbar-hide">
         {SYMBOLS.map(s => (
           <button
             key={s}
             onClick={() => onSymbolChange(s)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            className={`px-2.5 py-1 rounded-lg text-[11px] md:text-xs font-semibold transition-all whitespace-nowrap shrink-0 ${
               s === symbol
                 ? 'bg-cyan/20 text-cyan border border-cyan/30'
                 : 'bg-white/5 text-text-secondary hover:bg-white/10 hover:text-white border border-transparent'

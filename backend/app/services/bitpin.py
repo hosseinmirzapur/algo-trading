@@ -62,6 +62,8 @@ class BitpinClient:
             return pd.DataFrame(columns=["timestamp", "open", "high", "low", "close", "volume"])
 
         tf_seconds = {
+            "1m": 60,
+            "5m": 300,
             "15m": 900,
             "1h": 3600,
             "4h": 14400,

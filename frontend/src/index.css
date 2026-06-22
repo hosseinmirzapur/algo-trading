@@ -64,3 +64,18 @@ body {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 3px;
 }
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 640px) {
+  .glass {
+    border-radius: 10px;
+  }
+}
