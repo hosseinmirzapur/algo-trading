@@ -4,10 +4,9 @@ from app.services.ta_signals import TASignals
 from app.services.chronos_service import ChronosService
 from app.services.ml_service import MLService
 from app.services.sentiment import SentimentService
-from app.core.config import settings
 
 router = APIRouter(prefix="/api/signals", tags=["signals"])
-market = MarketService(settings.default_exchange)
+market = MarketService()
 ta = TASignals()
 chronos = ChronosService()
 ml = MLService()

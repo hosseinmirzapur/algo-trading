@@ -3,7 +3,7 @@ from app.services.market import MarketService
 from app.core.config import settings
 
 router = APIRouter(prefix="/api/market", tags=["market"])
-market = MarketService(settings.default_exchange)
+market = MarketService()
 
 
 @router.get("/candles")

@@ -5,7 +5,7 @@ from app.services.backtest import BacktestService
 from app.core.config import settings
 
 router = APIRouter(prefix="/api/backtest", tags=["backtest"])
-market = MarketService(settings.default_exchange)
+market = MarketService()
 backtest = BacktestService(settings.confidence_threshold)
 
 

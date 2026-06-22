@@ -3,7 +3,7 @@ import { fetchTicker } from '../api';
 import type { Ticker } from '../types';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
-const SYMBOLS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT', 'XRP/USDT'];
+const SYMBOLS = ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT', 'XRP/USDT', 'DOGE/USDT', 'ADA/USDT', 'TRX/USDT'];
 
 interface Props {
   symbol: string;

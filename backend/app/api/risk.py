@@ -6,7 +6,7 @@ from app.core.config import settings
 import numpy as np
 
 router = APIRouter(prefix="/api/risk", tags=["risk"])
-market = MarketService(settings.default_exchange)
+market = MarketService()
 risk = RiskService(settings.kelly_fraction, settings.max_position_percent)
 
 
