@@ -93,28 +93,35 @@ class BacktestService:
     def run_backtest(self, df: pd.DataFrame) -> dict:
         signals = []
         closes = df["close"].values
+        highs = df["high"].values
+        lows = df["low"].values
+        n = len(closes)
 
-        for i in range(60, len(closes)):
-            window = closes[i - 60:i]
-            returns = np.diff(window) / window[:-1]
+        window = min(20, n // 3)
+        atr_period = min(14, n // 4)
+
+        for i in range(window, n):
+            lookback = closes[i - window:i]
+            returns = np.diff(lookback) / lookback[:-1]
             mean_ret = np.mean(returns)
-            vol = np.std(returns)
-            momentum = (closes[i] - closes[i - 20]) / closes[i - 20]
+            momentum = (closes[i] - closes[i - window]) / closes[i - window]
 
-            atr = np.mean(np.maximum(
-                df["high"].values[i-14:i] - df["low"].values[i-14:i],
-                np.abs(df["high"].values[i-14:i] - df["close"].values[i-15:i-1]),
-                np.abs(df["low"].values[i-14:i] - df["close"].values[i-15:i-1]),
-            ))
+            atr_start = max(0, i - atr_period)
+            tr = np.maximum(
+                highs[atr_start:i] - lows[atr_start:i],
+                np.abs(highs[atr_start:i] - np.roll(closes, 1)[atr_start:i]),
+                np.abs(lows[atr_start:i] - np.roll(closes, 1)[atr_start:i]),
+            )
+            atr = float(np.mean(tr)) if len(tr) > 0 else closes[i] * 0.01
 
-            if momentum > 0.01 and mean_ret > 0:
+            if momentum > 0.005 and mean_ret > 0:
                 action = "BUY"
-                conf = min(0.5 + abs(momentum) * 5, 0.95)
+                conf = min(0.5 + abs(momentum) * 10, 0.95)
                 sl = closes[i] - atr * 1.5
                 tp = closes[i] + atr * 3.0
-            elif momentum < -0.01 and mean_ret < 0:
+            elif momentum < -0.005 and mean_ret < 0:
                 action = "SELL"
-                conf = min(0.5 + abs(momentum) * 5, 0.95)
+                conf = min(0.5 + abs(momentum) * 10, 0.95)
                 sl = closes[i] + atr * 1.5
                 tp = closes[i] - atr * 3.0
             else:
@@ -138,8 +145,14 @@ class BacktestService:
             cum += t["pnl"]
             equity_curve.append({"trade": len(equity_curve) + 1, "equity": round(cum, 2)})
 
+        import math
+        def safe(v):
+            if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
+                return 0.0
+            return v
+
         return {
-            "metrics": metrics,
+            "metrics": {k: safe(v) for k, v in metrics.items()},
             "equity_curve": equity_curve,
-            "trades": [{"pnl": round(t["pnl"], 2), "bars": t["bars"]} for t in trades[:50]],
+            "trades": [{"pnl": safe(round(t["pnl"], 2)), "bars": t["bars"]} for t in trades[:50]],
         }

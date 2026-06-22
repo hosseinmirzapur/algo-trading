@@ -18,7 +18,7 @@ def get_candles(
         "timeframe": timeframe,
         "candles": [
             {
-                "timestamp": str(row.timestamp),
+                "timestamp": int(row.timestamp.timestamp()),
                 "open": row.open,
                 "high": row.high,
                 "low": row.low,
