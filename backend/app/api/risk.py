@@ -38,8 +38,8 @@ def calculate_risk(req: RiskRequest):
     var_95 = risk.value_at_risk(returns, 0.95)
     var_99 = risk.value_at_risk(returns, 0.99)
 
-    mu = float(returns.mean())
-    sigma = float(returns.std())
+    mu = float(returns.mean()) if len(returns) > 0 else 0.0
+    sigma = float(returns.std()) if len(returns) > 0 else 0.01
     mc = risk.monte_carlo(price, sl, tp, mu, sigma)
 
     def safe(v):

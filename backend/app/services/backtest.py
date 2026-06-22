@@ -1,3 +1,4 @@
+import math
 import numpy as np
 import pandas as pd
 from typing import List, Tuple
@@ -113,6 +114,8 @@ class BacktestService:
                 np.abs(lows[atr_start:i] - np.roll(closes, 1)[atr_start:i]),
             )
             atr = float(np.mean(tr)) if len(tr) > 0 else closes[i] * 0.01
+            if math.isnan(atr) or atr <= 0:
+                atr = closes[i] * 0.01
 
             if momentum > 0.005 and mean_ret > 0:
                 action = "BUY"

@@ -38,28 +38,32 @@ export default function TradeSignal({ signal, risk }: Props) {
         </div>
       </div>
 
-      {risk && dir !== 'NEUTRAL' && (
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="bg-white/5 rounded-lg p-2">
-            <div className="text-[10px] text-text-secondary">Entry</div>
-            <div className="text-sm font-bold text-white">Market</div>
-          </div>
-          <div className="bg-white/5 rounded-lg p-2">
-            <div className="text-[10px] text-text-secondary">Stop Loss</div>
-            <div className="text-sm font-bold text-red">${risk.stop_loss.toLocaleString()}</div>
-          </div>
-          <div className="bg-white/5 rounded-lg p-2">
-            <div className="text-[10px] text-text-secondary">Take Profit</div>
-            <div className="text-sm font-bold text-green">${risk.take_profit.toLocaleString()}</div>
-          </div>
-        </div>
-      )}
-
       {dir === 'NEUTRAL' && (
-        <div className="bg-white/5 rounded-lg p-3 text-center text-sm text-text-secondary">
+        <div className="bg-white/5 rounded-lg p-3 text-center text-sm text-text-secondary mb-3">
           No clear directional bias. Wait for signal alignment.
         </div>
       )}
+
+      <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="bg-white/5 rounded-lg p-2">
+          <div className="text-[10px] text-text-secondary">Entry</div>
+          <div className="text-sm font-bold text-white">
+            {risk ? 'Market' : '—'}
+          </div>
+        </div>
+        <div className="bg-white/5 rounded-lg p-2">
+          <div className="text-[10px] text-text-secondary">Stop Loss</div>
+          <div className={`text-sm font-bold ${risk ? 'text-red' : 'text-text-secondary'}`}>
+            {risk ? `$${risk.stop_loss.toLocaleString()}` : '—'}
+          </div>
+        </div>
+        <div className="bg-white/5 rounded-lg p-2">
+          <div className="text-[10px] text-text-secondary">Take Profit</div>
+          <div className={`text-sm font-bold ${risk ? 'text-green' : 'text-text-secondary'}`}>
+            {risk ? `$${risk.take_profit.toLocaleString()}` : '—'}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
