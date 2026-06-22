@@ -7,7 +7,7 @@ import SentimentPanel from './components/SentimentPanel';
 import BacktestPanel from './components/BacktestPanel';
 import TradeSignal from './components/TradeSignal';
 import { fetchSignals, fetchBacktest } from './api';
-import type { FullSignal, BacktestMetrics, BacktestData } from './types';
+import type { FullSignal, BacktestData, RiskData } from './types';
 
 const TIMEFRAMES = ['15m', '1h', '4h'];
 
@@ -18,6 +18,7 @@ export default function App() {
   const [signalsLoading, setSignalsLoading] = useState(true);
   const [backtest, setBacktest] = useState<BacktestData | null>(null);
   const [backtestLoading, setBacktestLoading] = useState(false);
+  const [riskData, setRiskData] = useState<RiskData | null>(null);
 
   const loadSignals = useCallback(async () => {
     setSignalsLoading(true);
@@ -79,13 +80,14 @@ export default function App() {
         </div>
 
         <div className="space-y-4">
-          <TradeSignal signal={signals} risk={null} />
+          <TradeSignal signal={signals} risk={riskData} />
           <SignalPanel data={signals} loading={signalsLoading} />
           <SentimentPanel data={signals?.sentiment ?? null} loading={signalsLoading} />
           <RiskPanel
             symbol={symbol}
             confidence={signals?.combined_confidence ?? 0.5}
             direction={signals?.combined_direction ?? 'NEUTRAL'}
+            onRiskData={setRiskData}
           />
         </div>
       </div>

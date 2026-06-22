@@ -7,9 +7,10 @@ interface Props {
   symbol: string;
   confidence: number;
   direction: string;
+  onRiskData?: (data: RiskData) => void;
 }
 
-export default function RiskPanel({ symbol, confidence, direction }: Props) {
+export default function RiskPanel({ symbol, confidence, direction, onRiskData }: Props) {
   const [risk, setRisk] = useState<RiskData | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -17,7 +18,7 @@ export default function RiskPanel({ symbol, confidence, direction }: Props) {
     if (!direction || direction === 'NEUTRAL') return;
     setLoading(true);
     fetchRisk(symbol, confidence, direction)
-      .then(setRisk)
+      .then(data => { setRisk(data); onRiskData?.(data); })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [symbol, confidence, direction]);
